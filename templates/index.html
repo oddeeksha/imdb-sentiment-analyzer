@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sentiment Analyzer</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        background: #f5f5f5;
+        display: flex;
+        justify-content: center;
+        padding: 3rem 1rem;
+      }
+      .card {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+      h1 {
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+      }
+      p.sub {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+      }
+      textarea {
+        width: 100%;
+        height: 150px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 0.75rem;
+        font-size: 0.95rem;
+        resize: vertical;
+        font-family: inherit;
+      }
+      button {
+        margin-top: 0.75rem;
+        width: 100%;
+        padding: 0.75rem;
+        background: #1a1a1a;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #333;
+      }
+      .result {
+        margin-top: 1.5rem;
+        padding: 1.25rem;
+        border-radius: 8px;
+        display: none;
+      }
+      .result.positive {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+      }
+      .result.negative {
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+      }
+      .sentiment {
+        font-size: 1.3rem;
+        font-weight: 600;
+        text-transform: capitalize;
+      }
+      .positive .sentiment {
+        color: #15803d;
+      }
+      .negative .sentiment {
+        color: #be123c;
+      }
+      .confidence {
+        font-size: 0.9rem;
+        color: #555;
+        margin-top: 0.25rem;
+      }
+      .bar-wrap {
+        margin-top: 1rem;
+      }
+      .bar-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #555;
+        margin-bottom: 4px;
+      }
+      .bar-bg {
+        background: #e5e7eb;
+        border-radius: 4px;
+        height: 8px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.4s ease;
+      }
+      .bar-pos {
+        background: #22c55e;
+      }
+      .bar-neg {
+        background: #f43f5e;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Movie review sentiment analyzer</h1>
+      <p class="sub">
+        Trained on 50,000 IMDB reviews · Logistic regression + TF-IDF
+      </p>
+      <textarea
+        id="review"
+        placeholder="Paste a movie review here..."
+      ></textarea>
+      <button onclick="analyze()">Analyze sentiment</button>
+      <div class="result" id="result">
+        <div class="sentiment" id="sentiment"></div>
+        <div class="confidence" id="confidence"></div>
+        <div class="bar-wrap">
+          <div class="bar-label">
+            <span>Positive</span><span id="pos-pct"></span>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill bar-pos" id="pos-bar"></div>
+          </div>
+          <div class="bar-label" style="margin-top: 8px">
+            <span>Negative</span><span id="neg-pct"></span>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill bar-neg" id="neg-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      async function analyze() {
+        const text = document.getElementById("review").value;
+        if (!text.trim()) return;
+
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        const data = await res.json();
+
+        const box = document.getElementById("result");
+        box.className = "result " + data.sentiment;
+        box.style.display = "block";
+
+        document.getElementById("sentiment").textContent = data.sentiment;
+        document.getElementById("confidence").textContent =
+          `${data.confidence}% confidence`;
+        document.getElementById("pos-pct").textContent =
+          data.positive_prob + "%";
+        document.getElementById("neg-pct").textContent =
+          data.negative_prob + "%";
+        document.getElementById("pos-bar").style.width =
+          data.positive_prob + "%";
+        document.getElementById("neg-bar").style.width =
+          data.negative_prob + "%";
+      }
+    </script>
+  </body>
+</html>

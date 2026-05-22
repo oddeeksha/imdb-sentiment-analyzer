@@ -1,0 +1,7 @@
+*.parquet
+*.pkl
+*.tar.gz
+aclImdb/
+.venv/
+__pycache__/
+*.pyc
